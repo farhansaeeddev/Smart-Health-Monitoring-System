@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit record' if edit else 'Add health record' }} — SHMS{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <span class="shms-pill"><i class="fa-solid fa-pen-to-square me-1"></i> Data entry</span>
+            <h1 class="h2 mt-2 mb-1">{{ 'Edit record' if edit else 'Add health record' }}</h1>
+            <p class="text-muted small mb-0">All values are validated on the server with systolic/diastolic BP and real BMI from height.</p>
+        </div>
+
+        <div class="card shms-form-card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <form method="post" class="row g-3" novalidate>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="weight"><i class="fa-solid fa-weight-hanging me-1 text-primary"></i> Weight (kg)</label>
+                        <input type="number" step="0.1" min="0.1" name="weight" id="weight" class="form-control" required
+                               value="{{ record['weight'] if record else '' }}"
+                               placeholder="e.g. 70.5">
+                        <div class="form-text">Must be greater than zero.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="height_cm"><i class="fa-solid fa-ruler-vertical me-1 text-primary"></i> Height (cm)</label>
+                        <input type="number" step="0.1" min="50" max="250" name="height_cm" id="height_cm" class="form-control" required
+                               value="{{ (record['height_m'] * 100)|round(1) if record else '' }}"
+                               placeholder="e.g. 170">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="systolic_bp"><i class="fa-solid fa-heart-pulse me-1 text-primary"></i> Systolic BP (mmHg)</label>
+                        <input type="number" step="1" min="1" name="systolic_bp" id="systolic_bp" class="form-control" required
+                               value="{{ record['bp_systolic'] if record else '' }}"
+                               placeholder="e.g. 120">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="diastolic_bp"><i class="fa-solid fa-heart me-1 text-primary"></i> Diastolic BP (mmHg)</label>
+                        <input type="number" step="1" min="1" name="diastolic_bp" id="diastolic_bp" class="form-control" required
+                               value="{{ record['bp_diastolic'] if record else '' }}"
+                               placeholder="e.g. 80">
+                        <div class="form-text">Must be lower than systolic.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="sugar_level"><i class="fa-solid fa-droplet me-1 text-primary"></i> Sugar level (mg/dL style)</label>
+                        <input type="number" step="0.1" min="0.1" name="sugar_level" id="sugar_level" class="form-control" required
+                               value="{{ record['sugar_level'] if record else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="sleep_hours"><i class="fa-solid fa-moon me-1 text-primary"></i> Sleep hours</label>
+                        <input type="number" step="0.1" min="0" max="24" name="sleep_hours" id="sleep_hours" class="form-control" required
+                               value="{{ record['sleep_hours'] if record else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="exercise_minutes"><i class="fa-solid fa-person-walking me-1 text-primary"></i> Exercise minutes</label>
+                        <input type="number" step="1" min="0" name="exercise_minutes" id="exercise_minutes" class="form-control" required
+                               value="{{ record['exercise_minutes'] if record else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="stress_level"><i class="fa-solid fa-face-meh me-1 text-primary"></i> Stress / mood (1–10)</label>
+                        <input type="number" min="1" max="10" name="stress_level" id="stress_level" class="form-control" required
+                               value="{{ record['stress_level'] if record else '' }}">
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                        <button class="btn btn-primary px-4" type="submit"><i class="fa-solid fa-floppy-disk me-2"></i>{{ 'Update' if edit else 'Save record' }}</button>
+                        <a href="{{ url_for('records') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

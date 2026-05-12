@@ -1,0 +1,377 @@
+/* SHMS — healthcare-inspired theme on Bootstrap 5 */
+
+:root {
+    --shms-primary: #1e6db5;
+    --shms-primary-soft: #e8f2fc;
+    --shms-primary-deep: #0f4a7a;
+    --shms-accent: #4a9ae5;
+    --shms-white: #ffffff;
+    --shms-text: #1e2a3b;
+    --shms-muted: #5c6b7d;
+    --shms-border: #dde7f2;
+    --shms-shadow: 0 8px 28px rgba(15, 74, 122, 0.08);
+    --shms-shadow-hover: 0 14px 36px rgba(15, 74, 122, 0.12);
+    --shms-radius: 1rem;
+}
+
+.shms-body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--shms-text);
+    background: linear-gradient(180deg, #f5f9fd 0%, #ffffff 42%, #f0f6fc 100%);
+}
+
+.shms-main {
+    animation: shms-fade-in 0.35s ease;
+}
+
+@keyframes shms-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ----- Navbar ----- */
+.shms-navbar {
+    background: linear-gradient(110deg, var(--shms-primary-deep) 0%, var(--shms-primary) 55%, var(--shms-accent) 100%);
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+}
+
+.shms-navbar .nav-link {
+    border-radius: 0.5rem;
+    padding-left: 0.65rem !important;
+    padding-right: 0.65rem !important;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.shms-navbar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.shms-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.2);
+    font-size: 1.1rem;
+}
+
+.shms-nav-toggler {
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.shms-user-chip {
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.95) !important;
+}
+
+.shms-logout-btn {
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+/* ----- Loading overlay ----- */
+.shms-loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(240, 246, 252, 0.78);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.shms-loading-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.shms-loading-card {
+    background: var(--shms-white);
+    padding: 1.75rem 2.25rem;
+    border-radius: var(--shms-radius);
+    box-shadow: var(--shms-shadow);
+    min-width: 220px;
+}
+
+.shms-loading-overlay .xsmall {
+    font-size: 0.75rem;
+}
+
+/* ----- Cards & hero ----- */
+.shms-card {
+    border-radius: var(--shms-radius);
+    border: 1px solid var(--shms-border) !important;
+    transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.shms-card:hover {
+    box-shadow: var(--shms-shadow-hover);
+}
+
+.hero-gradient {
+    background:
+        radial-gradient(1000px 400px at 0% 0%, rgba(255, 255, 255, 0.2) 0%, transparent 55%),
+        linear-gradient(125deg, var(--shms-primary-deep) 0%, var(--shms-primary) 45%, #5da9ee 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-card {
+    border-radius: var(--shms-radius);
+    background: var(--shms-white);
+}
+
+.feature-card {
+    border-radius: var(--shms-radius);
+    border: 1px solid var(--shms-border);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shms-shadow);
+    border-color: rgba(30, 109, 181, 0.25);
+}
+
+.feature-icon-wrap {
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.85rem;
+    background: var(--shms-primary-soft);
+    color: var(--shms-primary);
+    font-size: 1.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.shms-pill {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--shms-primary);
+    background: var(--shms-primary-soft);
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+}
+
+.shms-page-header .shms-pill {
+    margin-bottom: 0.25rem;
+}
+
+.letter-space {
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+    color: var(--shms-muted);
+}
+
+/* ----- Risk badges ----- */
+.shms-badge-risk {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.4em 0.75em;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+.shms-badge-risk-low {
+    background: #d1f4e0;
+    color: #0d5328;
+}
+
+.shms-badge-risk-medium {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.shms-badge-risk-high {
+    background: #f8d7da;
+    color: #842029;
+}
+
+/* ----- Forms ----- */
+.shms-form-card {
+    border-radius: var(--shms-radius);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--shms-accent);
+    box-shadow: 0 0 0 0.2rem rgba(74, 154, 229, 0.2);
+}
+
+/* ----- Buttons ----- */
+.btn-primary {
+    background-color: var(--shms-primary);
+    border-color: var(--shms-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--shms-primary-deep);
+    border-color: var(--shms-primary-deep);
+}
+
+.btn-outline-primary {
+    color: var(--shms-primary);
+    border-color: var(--shms-primary);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--shms-primary);
+    border-color: var(--shms-primary);
+}
+
+/* ----- Tables ----- */
+.shms-table-wrap {
+    border-radius: var(--shms-radius);
+    overflow: hidden;
+    border: 1px solid var(--shms-border);
+    box-shadow: var(--shms-shadow);
+}
+
+.table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--shms-muted);
+    border-bottom-width: 1px;
+}
+
+/* ----- Footer ----- */
+.shms-footer {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f9fd 100%);
+}
+
+.shms-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: var(--shms-primary-soft);
+    color: var(--shms-primary);
+    font-size: 1.2rem;
+}
+
+.footer-link {
+    color: var(--shms-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-link:hover {
+    color: var(--shms-primary);
+}
+
+.shms-footer-meta {
+    color: #8a96a5;
+}
+
+/* ----- Alerts ----- */
+.shms-alert {
+    border: none;
+    border-radius: 0.75rem;
+}
+
+/* ----- Empty state ----- */
+.shms-empty {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    border-radius: var(--shms-radius);
+    border: 2px dashed var(--shms-border);
+    background: var(--shms-white);
+}
+
+.shms-ai-card {
+    border: 1px solid var(--shms-border) !important;
+    border-radius: var(--shms-radius);
+}
+
+.shms-mini-chart-wrap {
+    min-height: 260px;
+}
+
+@media (max-width: 767.98px) {
+    .shms-mini-chart-wrap {
+        min-height: 220px;
+        padding-bottom: 0.5rem;
+    }
+}
+
+.shms-empty-icon {
+    font-size: 3rem;
+    color: var(--shms-accent);
+    opacity: 0.85;
+    margin-bottom: 1rem;
+}
+
+.shms-primary-soft-bg {
+    background: var(--shms-primary-soft);
+}
+
+.shms-risk-banner {
+    border-width: 1px !important;
+}
+
+.shms-risk-banner-high {
+    background: #fff5f5;
+    border-color: #f1aeb5 !important;
+}
+
+.shms-risk-banner-medium {
+    background: #fffdf5;
+    border-color: #ffe69c !important;
+}
+
+.shms-risk-banner-low {
+    background: #f4fff8;
+    border-color: #a3cfbb !important;
+}
+
+/* ----- Auth cards ----- */
+.shms-auth-card {
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+code {
+    color: #b3006b;
+    font-size: 0.9em;
+}
+
+/* ----- Chart containers ----- */
+.shms-chart-card {
+    border-radius: var(--shms-radius);
+    margin-bottom: 1.5rem;
+}
+
+.shms-chart-body {
+    padding: 0.5rem 0.25rem 0.25rem;
+    min-height: 360px;
+}
+
+@media (max-width: 576px) {
+    .shms-chart-body {
+        min-height: 280px;
+    }
+}

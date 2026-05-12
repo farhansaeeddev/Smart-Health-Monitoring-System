@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard — SHMS{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Administrator dashboard</h1>
+<p class="text-muted small">
+    Overview of registered accounts and record counts stored in <code>shms.db</code>.
+</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Total health records</h6>
+                <p class="display-6 mb-0">{{ total_records }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body small">
+                <strong>Quick links</strong>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('index') }}">Home</a>
+                </div>
+                <p class="mb-0 mt-2 text-muted">
+                    Admins do not use the user health dashboard while in admin mode.
+                    Log out, then use <a href="{{ url_for('login') }}">User login</a> for a normal account to enter vitals.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive card border-0 shadow-sm">
+    <div class="card-header bg-white"><strong>Users</strong></div>
+    <table class="table table-striped mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Health records</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td>{{ u['id'] }}</td>
+                <td>{{ u['username'] }}</td>
+                <td>{{ u['email'] or '—' }}</td>
+                <td>{% if u['is_admin'] %}Admin{% else %}User{% endif %}</td>
+                <td>{{ u['record_count'] }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-center text-muted">No users found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

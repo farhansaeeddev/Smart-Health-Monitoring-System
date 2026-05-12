@@ -1,0 +1,29 @@
+body {
+    background-color: #f7f9fc;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+h1, h2, h3 {
+    color: #1f3b57;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #007bff, #00b4d8);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0056b3, #0096c7);
+}
+
+footer {
+    margin-top: 40px;
+}

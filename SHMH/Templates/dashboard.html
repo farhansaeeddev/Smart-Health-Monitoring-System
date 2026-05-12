@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SHMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="shms-pill"><i class="fa-solid fa-gauge-high me-1"></i> Overview</span>
+        <h1 class="h2 mt-2 mb-1">Dashboard</h1>
+        <p class="text-muted small mb-0">Latest readings, ML risk estimates, alerts, and quick links.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('add_record_route') }}" class="btn btn-primary shadow-sm"><i class="fa-solid fa-plus me-1"></i> Add record</a>
+        <a href="{{ url_for('charts') }}" class="btn btn-outline-primary"><i class="fa-solid fa-chart-line me-1"></i> Charts</a>
+    </div>
+</div>
+
+{% if trend_msg %}
+<div class="alert alert-warning border-0 shadow-sm rounded-3 d-flex align-items-start gap-2" role="alert">
+    <i class="fa-solid fa-arrow-trend-up mt-1"></i><div>{{ trend_msg }}</div>
+</div>
+{% endif %}
+
+{% if latest %}
+
+{% if ml_any %}
+<div class="row g-3 mb-4 mt-3">
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 shms-ai-card">
+            <div class="card-body">
+                <h2 class="h6 text-muted mb-2"><i class="fa-solid fa-droplet me-2 text-danger"></i> Diabetes risk</h2>
+                {% if ml_diabetes_pct is not none %}
+                    <div class="display-6 fw-bold text-primary">{{ "%.1f"|format(ml_diabetes_pct) }}<span class="fs-6 text-muted fw-normal ms-1">%</span></div>
+                    {% if ml_diabetes_band == 'High' %}<span class="shms-badge-risk shms-badge-risk-high mt-2 d-inline-block">High</span>
+                    {% elif ml_diabetes_band == 'Medium' %}<span class="shms-badge-risk shms-badge-risk-medium mt-2 d-inline-block">Medium</span>
+                    {% else %}<span class="shms-badge-risk shms-badge-risk-low mt-2 d-inline-block">Low</span>{% endif %}
+                {% else %}
+                    <p class="small text-muted mb-0">Model missing or incompatible. Run <code>python ML/train_models.py</code>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 shms-ai-card">
+            <div class="card-body">
+                <h2 class="h6 text-muted mb-2"><i class="fa-solid fa-heart me-2 text-danger"></i> Heart disease risk</h2>
+                {% if ml_heart_pct is not none %}
+                    <div class="display-6 fw-bold text-primary">{{ "%.1f"|format(ml_heart_pct) }}<span class="fs-6 text-muted fw-normal ms-1">%</span></div>
+                    {% if ml_heart_band == 'High' %}<span class="shms-badge-risk shms-badge-risk-high mt-2 d-inline-block">High</span>
+                    {% elif ml_heart_band == 'Medium' %}<span class="shms-badge-risk shms-badge-risk-medium mt-2 d-inline-block">Medium</span>
+                    {% else %}<span class="shms-badge-risk shms-badge-risk-low mt-2 d-inline-block">Low</span>{% endif %}
+                {% else %}
+                    <p class="small text-muted mb-0">Model missing or incompatible. Run <code>python ML/train_models.py</code>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 shms-ai-card">
+            <div class="card-body">
+                <h2 class="h6 text-muted mb-2"><i class="fa-solid fa-heart-pulse me-2 text-success"></i> Hypertension (BP)</h2>
+                {% if ml_hyp_pct is not none %}
+                    <div class="display-6 fw-bold text-primary">{{ "%.1f"|format(ml_hyp_pct) }}<span class="fs-6 text-muted fw-normal ms-1">%</span></div>
+                    {% if ml_hyp_band == 'High' %}<span class="shms-badge-risk shms-badge-risk-high mt-2 d-inline-block">High</span>
+                    {% elif ml_hyp_band == 'Medium' %}<span class="shms-badge-risk shms-badge-risk-medium mt-2 d-inline-block">Medium</span>
+                    {% else %}<span class="shms-badge-risk shms-badge-risk-low mt-2 d-inline-block">Low</span>{% endif %}
+                {% else %}
+                    <p class="small text-muted mb-0">Model missing. Train with <code>python ML/train_models.py</code>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 shms-ai-card">
+            <div class="card-body">
+                <h2 class="h6 text-muted mb-2"><i class="fa-solid fa-moon me-2 text-info"></i> Sleep / stress analysis</h2>
+                {% if ml_stress_pct is not none %}
+                    <div class="display-6 fw-bold text-primary">{{ "%.1f"|format(ml_stress_pct) }}<span class="fs-6 text-muted fw-normal ms-1">%</span></div>
+                    {% if ml_stress_band == 'High' %}<span class="shms-badge-risk shms-badge-risk-high mt-2 d-inline-block">High</span>
+                    {% elif ml_stress_band == 'Medium' %}<span class="shms-badge-risk shms-badge-risk-medium mt-2 d-inline-block">Medium</span>
+                    {% else %}<span class="shms-badge-risk shms-badge-risk-low mt-2 d-inline-block">Low</span>{% endif %}
+                    <p class="small text-muted mt-2 mb-0">Higher % = more burden from sleep, stress, and activity patterns in the model.</p>
+                {% else %}
+                    <p class="small text-muted mb-0">Model missing. Train with <code>python ML/train_models.py</code>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="small text-muted mb-4 mb-md-5">Scores use your <strong>latest</strong> entry (not clinical advice).</div>
+{% elif not diabetes_bundle and not heart_bundle and not stress_bundle and not lifestyle_bundle %}
+<div class="alert alert-secondary border-0 small mb-4">Train models: <code>python ML/train_models.py</code> then restart this app.</div>
+{% elif not ml_any %}
+<div class="alert alert-warning border-0 small mb-4">
+    Models exist but predictions could not run. Retrain after updates: <code>python ML/train_models.py</code>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card shms-card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h2 class="h5 mb-0"><i class="fa-solid fa-file-waveform text-primary me-2"></i> Latest record</h2>
+                    <p class="small text-muted mb-0">{{ latest['created_at'] }}</p>
+                </div>
+                {% if risk_level %}
+                    {% if risk_level == 'High' %}<span class="shms-badge-risk shms-badge-risk-high">Overall: High</span>
+                    {% elif risk_level == 'Medium' %}<span class="shms-badge-risk shms-badge-risk-medium">Overall: Medium</span>
+                    {% else %}<span class="shms-badge-risk shms-badge-risk-low">Overall: Low</span>{% endif %}
+                {% endif %}
+            </div>
+            <div class="card-body px-4 pb-4 pt-2">
+                <div class="row g-3 small">
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border border-light h-100">
+                            <span class="text-muted d-block">Blood pressure</span>
+                            <span class="fw-semibold fs-5">{{ "%.0f"|format(latest['bp_systolic']) }}/{{ "%.0f"|format(latest['bp_diastolic']) }} <span class="text-muted fw-normal fs-6">mmHg</span></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border border-light h-100">
+                            <span class="text-muted d-block">Weight · Height · BMI</span>
+                            <span class="fw-semibold">{{ "%.1f"|format(latest['weight']) }} kg</span> ·
+                            <span class="fw-semibold">{{ "%.0f"|format(latest['height_m'] * 100) }} cm</span> ·
+                            <span class="fw-semibold">{{ "%.1f"|format(bmi) }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border border-light h-100">
+                            <span class="text-muted d-block">Sugar</span>
+                            <span class="fw-semibold fs-5">{{ "%.0f"|format(latest['sugar_level']) }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border border-light h-100">
+                            <span class="text-muted d-block">Sleep</span>
+                            <span class="fw-semibold">{{ "%.1f"|format(latest['sleep_hours']) }} h</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border border-light h-100">
+                            <span class="text-muted d-block">Exercise</span>
+                            <span class="fw-semibold">{{ "%.0f"|format(latest['exercise_minutes']) }} min</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border border-light h-100">
+                            <span class="text-muted d-block">Stress (1–10)</span>
+                            <span class="fw-semibold fs-5">{{ latest['stress_level'] }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if param_risks %}
+                <h3 class="h6 mt-4 mb-2">Parameter risk</h3>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    {% for label, lvl in param_risks.items() %}
+                        <span class="badge rounded-pill bg-white border py-2 px-3">
+                            {{ label }}:
+                            {% if lvl == 'High' %}<span class="shms-badge-risk shms-badge-risk-high ms-1">High</span>
+                            {% elif lvl == 'Medium' %}<span class="shms-badge-risk shms-badge-risk-medium ms-1">Medium</span>
+                            {% else %}<span class="shms-badge-risk shms-badge-risk-low ms-1">Low</span>{% endif %}
+                        </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% for a in overall_alerts %}
+                    <div class="alert alert-danger border-0 small mb-2 py-2"><i class="fa-solid fa-circle-exclamation me-2"></i>{{ a }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if dash_dates and dash_dates|length > 1 %}
+        <div class="card shms-card border-0 shadow-sm mb-4 mb-xl-0">
+            <div class="card-header bg-white border-0 py-3 px-4">
+                <h2 class="h6 mb-0"><i class="fa-solid fa-chart-line text-primary me-2"></i> Recent BP trend</h2>
+            </div>
+            <div class="card-body p-3 shms-mini-chart-wrap">
+                <div id="dash-bp-mini" style="min-height:240px;"></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card shms-card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h2 class="h5 mb-0"><i class="fa-solid fa-lightbulb text-warning me-2"></i> Recommendations</h2>
+            </div>
+            <div class="card-body px-4 pb-4 pt-3">
+                <ul class="list-unstyled small mb-4">
+                    {% for tip in recommendations %}
+                    <li class="mb-2 ps-3 border-start border-primary border-3">{{ tip }}</li>
+                    {% endfor %}
+                </ul>
+                {% if charts_available or pdf_report_available %}
+                <div class="small text-muted mb-2">Reports &amp; trends</div>
+                <div class="d-grid gap-2">
+                    {% if charts_available %}<a href="{{ url_for('charts') }}" class="btn btn-outline-primary btn-sm">Open charts</a>{% endif %}
+                    {% if pdf_report_available %}<a href="{{ url_for('report_pdf') }}" class="btn btn-outline-dark btn-sm">Download PDF report</a>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shms-card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="h6 mb-3">Records</h3>
+                <div class="list-group list-group-flush small">
+                    {% for r in recent_records %}
+                    <div class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 border-bottom py-2">
+                        <span class="text-truncate">{{ r['created_at'] }}</span>
+                        <span class="badge bg-light text-dark ms-2">{{ "%.0f"|format(r['bp_systolic']) }}/{{ "%.0f"|format(r['bp_diastolic']) }}</span>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">No extra rows.</p>
+                    {% endfor %}
+                </div>
+                <div class="d-grid mt-3">
+                    <a href="{{ url_for('records') }}" class="btn btn-outline-secondary btn-sm">All records</a>
+                    <a href="{{ url_for('add_record_route') }}" class="btn btn-success btn-sm mt-2"><i class="fa-solid fa-plus me-1"></i> Add record</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="shms-empty shadow-sm mb-4">
+    <div class="shms-empty-icon"><i class="fa-regular fa-clipboard"></i></div>
+    <h2 class="h4 mb-2">No records yet</h2>
+    <p class="text-muted mb-4 col-md-8 mx-auto">Add your first health entry to see ML scores, BP trend, and recommendations.</p>
+    <a href="{{ url_for('add_record_route') }}" class="btn btn-primary btn-lg shadow-sm"><i class="fa-solid fa-plus me-2"></i> Add first record</a>
+</div>
+<div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+    <a href="{{ url_for('records') }}" class="btn btn-outline-secondary">Records</a>
+    <a href="{{ url_for('charts') }}" class="btn btn-outline-primary">Charts</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if latest and dash_dates and dash_dates|length > 1 %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+    const d = {{ dash_dates|tojson }};
+    const sys = {{ dash_bp_sys|tojson }};
+    const dia = {{ dash_bp_dia|tojson }};
+    Plotly.newPlot('dash-bp-mini', [
+        {x: d, y: sys, name: 'Systolic', type: 'scatter', mode: 'lines+markers',
+         line: {shape: 'spline', width: 2}, marker: {size: 6}},
+        {x: d, y: dia, name: 'Diastolic', type: 'scatter', mode: 'lines+markers',
+         line: {shape: 'spline', width: 2}, marker: {size: 6}}
+    ], {
+        margin: {t: 16, r: 12, l: 48, b: 48},
+        paper_bgcolor: '#fff',
+        plot_bgcolor: '#f8fafc',
+        legend: {orientation: 'h', yanchor: 'bottom', y: 1.02},
+        font: {size: 12},
+        title: ''
+    }, {responsive: true, displayModeBar: false});
+</script>
+{% endif %}
+{% endblock %}
