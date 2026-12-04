@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Records — SHMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="shms-pill"><i class="fa-solid fa-table-list me-1"></i> Your data</span>
+        <h1 class="h2 mt-2 mb-1">Health records</h1>
+        <p class="text-muted small mb-0">Review, edit, or import CSV / Excel. Blood pressure is shown as systolic/diastolic.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('add_record_route') }}" class="btn btn-primary shadow-sm"><i class="fa-solid fa-plus me-1"></i> Add new record</a>
+        <a href="{{ url_for('export_csv') }}" class="btn btn-outline-secondary"><i class="fa-solid fa-file-csv me-1"></i> CSV</a>
+        <a href="{{ url_for('export_excel') }}" class="btn btn-outline-secondary"><i class="fa-regular fa-file-excel me-1"></i> Excel</a>
+    </div>
+</div>
+
+<div class="card shms-card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h6 card-title"><i class="fa-solid fa-file-import text-primary me-2"></i> Import CSV or Excel</h2>
+        <p class="small text-muted mb-3">
+            Required columns: <code>weight</code>, <code>bp_systolic</code>, <code>bp_diastolic</code>, <code>height_m</code>,
+            <code>sugar_level</code>, <code>sleep_hours</code>, <code>exercise_minutes</code>, <code>stress_level</code>.
+            Rows must use positive numbers and stress between 1 and 10.
+        </p>
+        <form method="post" action="{{ url_for('import_data') }}" enctype="multipart/form-data" class="shms-loading-form">
+            <div class="input-group input-group-lg flex-column flex-sm-row">
+                <input type="file" name="file" class="form-control" accept=".csv,.xlsx,.xls" required aria-label="Choose file to import">
+                <button class="btn btn-outline-primary mt-2 mt-sm-0" type="submit"><i class="fa-solid fa-upload me-2"></i> Import</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by date text (e.g. 2026-05)">
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+    </div>
+    {% if q %}
+    <div class="col-auto">
+        <a href="{{ url_for('records') }}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+    {% endif %}
+</form>
+
+{% if records %}
+<div class="table-responsive shms-table-wrap bg-white">
+<table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+        <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Weight</th>
+            <th scope="col">Height</th>
+            <th scope="col">BP</th>
+            <th scope="col">BMI</th>
+            <th scope="col">Sugar</th>
+            <th scope="col">Sleep</th>
+            <th scope="col">Exercise</th>
+            <th scope="col">Stress</th>
+            <th scope="col" class="text-end">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for r in records %}
+        <tr>
+            <td class="text-nowrap small">{{ r['created_at'] }}</td>
+            <td>{{ "%.1f"|format(r['weight']) }}</td>
+            <td>{{ "%.0f"|format(r['height_m'] * 100) }} cm</td>
+            <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ "%.0f"|format(r['bp_systolic']) }}/{{ "%.0f"|format(r['bp_diastolic']) }}</span></td>
+            <td>{{ "%.1f"|format(r['weight'] / (r['height_m'] * r['height_m'])) }}</td>
+            <td>{{ "%.0f"|format(r['sugar_level']) }}</td>
+            <td>{{ "%.1f"|format(r['sleep_hours']) }}</td>
+            <td>{{ "%.0f"|format(r['exercise_minutes']) }}</td>
+            <td>{{ r['stress_level'] }}</td>
+            <td class="text-end text-nowrap">
+                <a href="{{ url_for('edit_record', record_id=r['id']) }}" class="btn btn-sm btn-outline-warning"><i class="fa-solid fa-pen me-1"></i> Edit</a>
+                <a href="{{ url_for('delete_record_route', record_id=r['id']) }}"
+                   class="btn btn-sm btn-outline-danger"
+                   onclick="return confirm('Delete this record?');"><i class="fa-solid fa-trash me-1"></i> Delete</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <p class="small text-muted mb-0">Showing {{ records|length }} record(s) on this page. Total matched: {{ total_records }}.</p>
+    <div class="btn-group">
+        <a class="btn btn-sm btn-outline-secondary {% if page <= 1 %}disabled{% endif %}" href="{{ url_for('records', page=page-1, q=q) }}">Prev</a>
+        <span class="btn btn-sm btn-light">Page {{ page }} / {{ total_pages }}</span>
+        <a class="btn btn-sm btn-outline-secondary {% if page >= total_pages %}disabled{% endif %}" href="{{ url_for('records', page=page+1, q=q) }}">Next</a>
+    </div>
+</div>
+{% else %}
+<div class="shms-empty shadow-sm">
+    <div class="shms-empty-icon"><i class="fa-regular fa-folder-open"></i></div>
+    <h2 class="h4 mb-2">No records yet</h2>
+    <p class="text-muted mb-4 col-md-8 mx-auto">
+        Add a reading to see it here and unlock charts. You can also import a CSV or Excel file using the form above once your columns match the template.
+    </p>
+    <a href="{{ url_for('add_record_route') }}" class="btn btn-primary btn-lg shadow-sm">
+        <i class="fa-solid fa-plus me-2"></i> Add first record
+    </a>
+</div>
+{% endif %}
+{% endblock %}

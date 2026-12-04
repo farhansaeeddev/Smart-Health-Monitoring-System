@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Charts — SHMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <span class="shms-pill"><i class="fa-solid fa-chart-line me-1"></i> Trends</span>
+        <h1 class="h2 mt-2 mb-1">Health trends</h1>
+        <p class="text-muted small mb-0">Plotly charts in your browser — pick a time window below.</p>
+    </div>
+    <div class="btn-group shadow-sm" role="group" aria-label="Date range">
+        <a class="btn btn-sm btn-outline-primary {% if range_key == 'daily' %}active{% endif %}"
+           href="{{ url_for('charts', range='daily') }}">Daily</a>
+        <a class="btn btn-sm btn-outline-primary {% if range_key == 'weekly' %}active{% endif %}"
+           href="{{ url_for('charts', range='weekly') }}">Weekly</a>
+        <a class="btn btn-sm btn-outline-primary {% if range_key == 'monthly' %}active{% endif %}"
+           href="{{ url_for('charts', range='monthly') }}">Monthly</a>
+        <a class="btn btn-sm btn-outline-primary {% if range_key == 'all' %}active{% endif %}"
+           href="{{ url_for('charts', range='all') }}">All</a>
+    </div>
+</div>
+
+{% if dates and dates|length > 0 %}
+<p class="text-muted small mb-4">
+    <i class="fa-solid fa-circle-info me-1"></i>
+    Tip: If a range looks empty, try <strong>All</strong> or add more entries in that period.
+</p>
+
+{% set chart_titles = [
+    ('weight-chart', 'Weight (kg) over time', 'Weight', '#1e6db5'),
+    ('bp-sys-chart', 'Blood pressure systolic over time', 'Systolic', '#157f5c'),
+    ('bp-dia-chart', 'Blood pressure diastolic over time', 'Diastolic', '#2f9e44'),
+    ('sugar-chart', 'Sugar level over time', 'Sugar', '#c23a5c'),
+    ('sleep-chart', 'Sleep hours over time', 'Sleep', '#6f42c1'),
+    ('exercise-chart', 'Exercise minutes over time', 'Exercise', '#fd7e14'),
+    ('stress-chart', 'Stress / mood (1–10) over time', 'Stress', '#0dcaf0')
+] %}
+
+{% for cid, title, name, color in chart_titles %}
+<div class="card shms-card border-0 shadow-sm shms-chart-card mb-4">
+    <div class="card-header bg-white border-0 py-3 px-4">
+        <h2 class="h6 mb-0 text-muted"><i class="fa-solid fa-chart-area me-2 text-primary"></i>{{ title }}</h2>
+    </div>
+    <div class="card-body shms-chart-body px-2 px-md-3" id="wrap-{{ cid }}">
+        <div id="{{ cid }}"></div>
+    </div>
+</div>
+{% endfor %}
+
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+    const dates = {{ dates|tojson }};
+    const weights = {{ weights|tojson }};
+    const bpSystolic = {{ bp_systolic|tojson }};
+    const bpDiastolic = {{ bp_diastolic|tojson }};
+    const sugars = {{ sugars|tojson }};
+    const sleeps = {{ sleeps|tojson }};
+    const exercise = {{ exercise|tojson }};
+    const stress = {{ stress|tojson }};
+
+    const layoutBase = {
+        margin: { t: 48, r: 24, l: 56, b: 56 },
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#f8fafc',
+        font: { family: 'system-ui, sans-serif', color: '#1e2a3b' },
+        xaxis: { gridcolor: '#dde7f2', zeroline: false },
+        yaxis: { gridcolor: '#dde7f2', zeroline: false },
+        hovermode: 'closest'
+    };
+
+    function L(title, color) {
+        return Object.assign({}, layoutBase, {
+            title: { text: title, font: { size: 15, color: '#5c6b7d' } },
+            yaxis: Object.assign({}, layoutBase.yaxis, { color: color }),
+        });
+    }
+
+    const lineStyle = (name, color, y) => [{
+        x: dates,
+        y: y,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: name,
+        line: { shape: 'spline', width: 2.5, color: color },
+        marker: { size: 7, color: color, line: { width: 1, color: '#fff' } }
+    }];
+
+    Plotly.newPlot('weight-chart', lineStyle('Weight', '#1e6db5', weights), L('Weight (kg)', '#1e6db5'), { responsive: true });
+    Plotly.newPlot('bp-sys-chart', lineStyle('Systolic', '#157f5c', bpSystolic), L('mmHg', '#157f5c'), { responsive: true });
+    Plotly.newPlot('bp-dia-chart', lineStyle('Diastolic', '#2f9e44', bpDiastolic), L('mmHg', '#2f9e44'), { responsive: true });
+    Plotly.newPlot('sugar-chart', lineStyle('Sugar', '#c23a5c', sugars), L('Level', '#c23a5c'), { responsive: true });
+    Plotly.newPlot('sleep-chart', lineStyle('Sleep', '#6f42c1', sleeps), L('Hours', '#6f42c1'), { responsive: true });
+    Plotly.newPlot('exercise-chart', lineStyle('Exercise', '#fd7e14', exercise), L('Minutes', '#fd7e14'), { responsive: true });
+    Plotly.newPlot('stress-chart', lineStyle('Stress', '#0dcaf0', stress), L('1 – 10', '#0dcaf0'), { responsive: true });
+</script>
+{% else %}
+<div class="shms-empty shadow-sm">
+    <div class="shms-empty-icon"><i class="fa-solid fa-chart-simple"></i></div>
+    <h2 class="h4 mb-2">No chart data in this view</h2>
+    <p class="text-muted mb-4 col-md-8 mx-auto">
+        Add health records (or pick a wider range like <strong>All</strong>) to see lines and markers here.
+    </p>
+    <a href="{{ url_for('add_record_route') }}" class="btn btn-primary btn-lg shadow-sm me-2">
+        <i class="fa-solid fa-plus me-2"></i> Add record
+    </a>
+    <a href="{{ url_for('charts', range='all') }}" class="btn btn-outline-primary btn-lg">View all time</a>
+</div>
+{% endif %}
+{% endblock %}

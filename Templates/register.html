@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Register — SHMS{% endblock %}
+{% block content %}
+<div class="shms-auth-card">
+    <div class="text-center mb-4">
+        <div class="feature-icon-wrap mx-auto mb-3"><i class="fa-solid fa-user-plus"></i></div>
+        <h1 class="h3 mb-1">Create account</h1>
+        <p class="small text-muted mb-0">Join to log vitals and view your personal dashboard.</p>
+    </div>
+    <div class="card shms-form-card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <form method="post" class="mb-0">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="username">Username</label>
+                    <input type="text" name="username" id="username" class="form-control form-control-lg" required autocomplete="username"
+                           placeholder="Choose a username">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="email">Email</label>
+                    <input type="email" name="email" id="email" class="form-control form-control-lg" required autocomplete="email"
+                           placeholder="you@example.com">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" for="password">Password</label>
+                    <input type="password" name="password" id="password" class="form-control form-control-lg" required autocomplete="new-password"
+                           placeholder="Create a password">
+                </div>
+                <button class="btn btn-primary w-100 py-2 btn-lg shadow-sm" type="submit">
+                    <i class="fa-solid fa-user-check me-2"></i> Create account
+                </button>
+            </form>
+        </div>
+    </div>
+    <p class="text-center small text-muted mt-4 mb-0">
+        Already registered? <a href="{{ url_for('login') }}">User login</a>
+    </p>
+</div>
+{% endblock %}

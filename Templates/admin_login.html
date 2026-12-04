@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Admin login — SHMS{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5 shms-auth-card">
+        <div class="text-center mb-4">
+            <div class="feature-icon-wrap mx-auto mb-3"><i class="fa-solid fa-user-shield"></i></div>
+            <h1 class="h3 mb-1">Administrator login</h1>
+            <p class="small text-muted mb-0">
+                For <strong>administrator</strong> accounts only. Normal users:
+                <a href="{{ url_for('login') }}">User login</a>.
+            </p>
+        </div>
+        <div class="alert alert-light border shadow-sm small mb-3">
+            <strong>Demo credentials</strong> (change in production):<br>
+            Username <code>admin</code> · Password <code>admin123</code><br>
+            Override with <code>SHMS_ADMIN_PASSWORD</code> before first DB creation when needed.
+        </div>
+        <div class="card shms-form-card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <form method="post" class="mb-0">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="admin_user">Admin username</label>
+                        <input type="text" name="username" id="admin_user" class="form-control form-control-lg" required autocomplete="username">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold" for="admin_pass">Password</label>
+                        <input type="password" name="password" id="admin_pass" class="form-control form-control-lg" required autocomplete="current-password">
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-dark px-4"><i class="fa-solid fa-key me-2"></i> Sign in as admin</button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Back to home</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
