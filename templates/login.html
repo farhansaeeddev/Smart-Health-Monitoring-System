@@ -1,34 +1,43 @@
 {% extends "base.html" %}
-{% block title %}User login — SHMS{% endblock %}
+{% block title %}Sign In — SHMS{% endblock %}
 {% block content %}
-<div class="shms-auth-card">
+<div class="shms-auth-wrap">
     <div class="text-center mb-4">
-        <div class="feature-icon-wrap mx-auto mb-3"><i class="fa-solid fa-right-to-bracket"></i></div>
-        <h1 class="h3 mb-1">User login</h1>
-        <p class="small text-muted mb-0">Patient / normal accounts. Admins use
-            <a href="{{ url_for('admin_login') }}">Admin login</a>.</p>
-    </div>
-    <div class="card shms-form-card border-0 shadow-sm">
-        <div class="card-body p-4 p-md-5">
-            <form method="post" class="mb-0">
-                <div class="mb-3">
-                    <label class="form-label fw-semibold" for="username">Username</label>
-                    <input type="text" name="username" id="username" class="form-control form-control-lg" required autocomplete="username"
-                           placeholder="Your username">
-                </div>
-                <div class="mb-4">
-                    <label class="form-label fw-semibold" for="password">Password</label>
-                    <input type="password" name="password" id="password" class="form-control form-control-lg" required autocomplete="current-password"
-                           placeholder="••••••••">
-                </div>
-                <button class="btn btn-primary w-100 py-2 btn-lg shadow-sm" type="submit">
-                    <i class="fa-solid fa-lock-open me-2"></i> Login
-                </button>
-            </form>
+        <div class="shms-kpi-icon shms-icon-blue mx-auto mb-3" style="width: 3rem; height: 3rem; font-size: 1.25rem;">
+            <i class="fa-solid fa-right-to-bracket"></i>
         </div>
+        <h1 class="h3 fw-bold mb-1">Sign in to SHMS</h1>
+        <p class="small text-muted mb-0">Access your personal vitals dashboard, charts, and reports.</p>
     </div>
-    <p class="text-center small text-muted mt-4 mb-0">
-        No account? <a href="{{ url_for('register') }}">Register</a>
-    </p>
+
+    <div class="shms-card p-4 p-md-5 shadow-sm">
+        <form method="post" class="mb-0">
+            <div class="mb-3">
+                <label class="form-label small fw-semibold" for="username">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-regular fa-user"></i></span>
+                    <input type="text" name="username" id="username" class="form-control border-start-0" required autocomplete="username" placeholder="Enter your username">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-semibold" for="password">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" name="password" id="password" class="form-control border-start-0 border-end-0" required autocomplete="current-password" placeholder="Enter your password">
+                    <button class="btn btn-outline-secondary border-start-0" type="button" data-pw-toggle="password" aria-label="Show or hide password">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <button class="btn btn-primary w-100 py-2 fw-semibold shadow-sm" type="submit">
+                Sign In
+            </button>
+        </form>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center small text-muted mt-4 px-1">
+        <span>New to SHMS? <a href="{{ url_for('register') }}" class="fw-medium text-decoration-none">Create account</a></span>
+        <a href="{{ url_for('admin_login') }}" class="text-muted text-decoration-none">Admin portal <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
 </div>
 {% endblock %}

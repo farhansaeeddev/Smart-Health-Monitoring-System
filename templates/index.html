@@ -1,81 +1,299 @@
 {% extends "base.html" %}
-{% block content %}
-<section class="hero-gradient rounded-4 p-4 p-lg-5 mb-5 shadow">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-7">
-            <p class="text-uppercase small mb-2 fw-semibold letter-space text-white-50">Health monitoring</p>
-            <h1 class="display-5 fw-bold text-white mb-3">Smart Health Monitoring System</h1>
-            <p class="lead text-white-50 mb-4">
-                Track vitals, view trends with charts, export data, and get simple ML-based risk indicators from your logs.
-            </p>
-            <div class="d-flex flex-wrap gap-2 mb-3">
-                <a href="{{ url_for('register') }}" class="btn btn-light btn-lg shadow-sm">
-                    <i class="fa-solid fa-user-plus me-2"></i> Get started
-                </a>
-                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
-                    <i class="fa-solid fa-right-to-bracket me-2"></i> User login
-                </a>
+{% block title %}SHMS — Smart Health Monitoring System{% endblock %}
+
+{% block public_content %}
+<!-- Hero Section -->
+<section class="shms-hero-section py-5 py-lg-6">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="shms-pill shms-pill-teal mb-3">
+                    <i class="fa-solid fa-heart-pulse"></i> Personal Health Analytics Platform
+                </span>
+                <h1 class="display-5 fw-bold mb-3" style="line-height: 1.15;">
+                    Monitor daily vitals, trends, and risk indicators in one place.
+                </h1>
+                <p class="lead text-muted mb-4" style="font-size: 1.08rem;">
+                    SHMS helps you log blood pressure, glucose, weight, BMI, sleep, and activity, explore interactive Plotly trends, run Scikit-learn risk estimates, and export clinical-style PDF reports.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4 shadow-sm">
+                        <i class="fa-solid fa-arrow-right me-2"></i>Get Started
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg px-4 bg-white">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 small text-muted pt-1">
+                    <span><i class="fa-solid fa-circle-check text-success me-1"></i> Interactive Plotly charts</span>
+                    <span><i class="fa-solid fa-circle-check text-success me-1"></i> 4 Scikit-learn models</span>
+                    <span><i class="fa-solid fa-circle-check text-success me-1"></i> CSV, Excel &amp; PDF export</span>
+                </div>
             </div>
-            <div class="small text-white-50">
-                <span class="me-3"><i class="fa-solid fa-chart-line me-1"></i> Charts (Plotly)</span>
-                <span><i class="fa-solid fa-file-pdf me-1"></i> PDF export</span>
-            </div>
-        </div>
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-lg hero-card">
-                <div class="card-body p-4 p-md-5">
-                    <h2 class="h5 card-title mb-3"><i class="fa-solid fa-shield-heart text-primary me-2"></i> Why SHMS?</h2>
-                    <ul class="list-unstyled mb-0 small text-muted">
-                        <li class="d-flex gap-2 mb-2"><i class="fa-solid fa-check text-success mt-1"></i><span>Local SQLite database on your machine</span></li>
-                        <li class="d-flex gap-2 mb-2"><i class="fa-solid fa-check text-success mt-1"></i><span>Plotly trends &amp; optional PDF summaries</span></li>
-                        <li class="d-flex gap-2 mb-2"><i class="fa-solid fa-check text-success mt-1"></i><span>CSV / Excel import &amp; export</span></li>
-                        <li class="d-flex gap-2"><i class="fa-solid fa-check text-success mt-1"></i><span>Readable Flask code you can extend</span></li>
-                    </ul>
+
+            <!-- SaaS Dashboard Preview Mockup -->
+            <div class="col-lg-6">
+                <div class="shms-preview-frame">
+                    <div class="shms-preview-chrome">
+                        <div class="shms-chrome-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span class="small text-muted fw-medium">Sample UI Preview — Patient Dashboard</span>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">Demo</span>
+                    </div>
+                    <div class="p-3 p-sm-4 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <div class="small text-muted">Latest Health Overview</div>
+                                <div class="fw-bold">Vitals &amp; ML Risk Screening</div>
+                            </div>
+                            <span class="shms-badge-risk shms-badge-risk-low">
+                                <i class="fa-solid fa-shield-check"></i> Low Risk
+                            </span>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <div class="p-2 p-sm-3 rounded-3 border bg-light">
+                                    <div class="text-muted" style="font-size: 0.72rem;">Blood Pressure</div>
+                                    <div class="fw-bold shms-tabular">118/78</div>
+                                    <div class="text-muted" style="font-size: 0.7rem;">mmHg</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 p-sm-3 rounded-3 border bg-light">
+                                    <div class="text-muted" style="font-size: 0.72rem;">Glucose</div>
+                                    <div class="fw-bold shms-tabular">96</div>
+                                    <div class="text-muted" style="font-size: 0.7rem;">mg/dL</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 p-sm-3 rounded-3 border bg-light">
+                                    <div class="text-muted" style="font-size: 0.72rem;">BMI</div>
+                                    <div class="fw-bold shms-tabular">22.8</div>
+                                    <div class="text-muted" style="font-size: 0.7rem;">70 kg · 175 cm</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Clean SVG Trend Preview -->
+                        <div class="p-3 rounded-3 border mb-3" style="background: #f8fafc;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-semibold text-secondary">Systolic &amp; Diastolic Trend</span>
+                                <span class="text-muted" style="font-size: 0.72rem;">Sample visualization</span>
+                            </div>
+                            <svg viewBox="0 0 360 80" class="w-100" style="height: 76px;" role="img" aria-label="Sample blood pressure trend chart">
+                                <line x1="0" y1="20" x2="360" y2="20" stroke="#e2e8f0" stroke-width="1" />
+                                <line x1="0" y1="45" x2="360" y2="45" stroke="#e2e8f0" stroke-width="1" />
+                                <line x1="0" y1="70" x2="360" y2="70" stroke="#e2e8f0" stroke-width="1" />
+                                <polyline fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                          points="10,32 70,26 130,30 190,22 250,25 310,19 350,21" />
+                                <polyline fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                          points="10,56 70,53 130,55 190,50 250,52 310,48 350,50" />
+                            </svg>
+                        </div>
+
+                        <div class="row g-2 small">
+                            <div class="col-6">
+                                <div class="d-flex justify-content-between align-items-center p-2 rounded border">
+                                    <span class="text-muted">Diabetes Model</span>
+                                    <span class="shms-badge-risk shms-badge-risk-low">Low</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex justify-content-between align-items-center p-2 rounded border">
+                                    <span class="text-muted">Heart Model</span>
+                                    <span class="shms-badge-risk shms-badge-risk-low">Low</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="mb-2">
-    <div class="text-center mb-4">
-        <span class="shms-pill">Features</span>
-        <h2 class="h3 mt-2 mb-0">Everything in one calm, clear workspace</h2>
-        <p class="text-muted small mt-2 mb-0">Soft colors, large tap targets, and icons to guide you.</p>
+<!-- Features Section -->
+<section id="features" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mx-auto mb-5" style="max-width: 640px;">
+            <span class="shms-pill mb-2">Core Capabilities</span>
+            <h2 class="h2 fw-bold mb-2">Built for structured personal health tracking</h2>
+            <p class="text-muted mb-0">
+                Every module maps directly to working backend routes—from validated vital logs and batch spreadsheet imports to ML scoring and PDF reporting.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="shms-card shms-card-interactive h-100 p-4">
+                    <div class="shms-kpi-icon shms-icon-blue mb-3"><i class="fa-solid fa-notes-medical"></i></div>
+                    <h3 class="h5 fw-bold mb-2">Vitals &amp; BMI Logging</h3>
+                    <p class="small text-muted mb-0">
+                        Record weight, height, systolic/diastolic blood pressure, blood sugar, sleep hours, exercise minutes, and stress levels with server-side validation.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="shms-card shms-card-interactive h-100 p-4">
+                    <div class="shms-kpi-icon shms-icon-teal mb-3"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3 class="h5 fw-bold mb-2">Interactive Plotly Trends</h3>
+                    <p class="small text-muted mb-0">
+                        Inspect time-series charts across daily, weekly, monthly, or all-time windows, plus automatic early-warning alerts for rising BP or sugar.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="shms-card shms-card-interactive h-100 p-4">
+                    <div class="shms-kpi-icon shms-icon-indigo mb-3"><i class="fa-solid fa-brain"></i></div>
+                    <h3 class="h5 fw-bold mb-2">ML Risk Indicators</h3>
+                    <p class="small text-muted mb-0">
+                        Runs four pre-trained Scikit-learn models (diabetes, heart, hypertension/lifestyle, and sleep/stress) alongside threshold-based recommendations.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="shms-card shms-card-interactive h-100 p-4">
+                    <div class="shms-kpi-icon shms-icon-amber mb-3"><i class="fa-solid fa-file-import"></i></div>
+                    <h3 class="h5 fw-bold mb-2">CSV &amp; Excel Import/Export</h3>
+                    <p class="small text-muted mb-0">
+                        Upload historical `.csv` or `.xlsx` logs with automatic column mapping, date parsing, and validation—or export your full history anytime.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="shms-card shms-card-interactive h-100 p-4">
+                    <div class="shms-kpi-icon shms-icon-rose mb-3"><i class="fa-regular fa-file-pdf"></i></div>
+                    <h3 class="h5 fw-bold mb-2">Structured PDF Reports</h3>
+                    <p class="small text-muted mb-0">
+                        Generate downloadable multi-column PDF health summaries using ReportLab containing timestamps, BP, BMI, glucose, sleep, and stress metrics.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="shms-card shms-card-interactive h-100 p-4">
+                    <div class="shms-kpi-icon shms-icon-blue mb-3"><i class="fa-solid fa-user-shield"></i></div>
+                    <h3 class="h5 fw-bold mb-2">Role-Based Access</h3>
+                    <p class="small text-muted mb-0">
+                        Session-secured user accounts with Werkzeug password hashing plus a dedicated Administrator portal to inspect account summaries and record totals.
+                    </p>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm feature-card p-1">
-                <div class="card-body text-center p-4">
-                    <div class="feature-icon-wrap mx-auto"><i class="fa-solid fa-notes-medical"></i></div>
-                    <h3 class="h5 card-title">Health data entry</h3>
-                    <p class="card-text small text-muted mb-0">
-                        Weight, blood pressure, glucose, sleep, exercise, and stress — each entry is stamped with date and time.
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5 bg-white border-top border-bottom">
+    <div class="container py-3">
+        <div class="text-center mx-auto mb-5" style="max-width: 600px;">
+            <span class="shms-pill shms-pill-teal mb-2">Workflow</span>
+            <h2 class="h2 fw-bold mb-2">How SHMS works</h2>
+            <p class="text-muted mb-0">Three straightforward steps from raw health readings to actionable summaries.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="p-4 rounded-4 border bg-light h-100">
+                    <div class="shms-step-number mb-3">1</div>
+                    <h3 class="h5 fw-bold mb-2">Log or Import Vitals</h3>
+                    <p class="small text-muted mb-0">
+                        Create an account and enter daily metrics manually, or batch-import existing records from a CSV or Excel spreadsheet.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 rounded-4 border bg-light h-100">
+                    <div class="shms-step-number mb-3">2</div>
+                    <h3 class="h5 fw-bold mb-2">Analyze Trends &amp; Risk</h3>
+                    <p class="small text-muted mb-0">
+                        View your latest readings, computed BMI, rule-based alerts, and Scikit-learn probability bands right on the dashboard.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 rounded-4 border bg-light h-100">
+                    <div class="shms-step-number mb-3">3</div>
+                    <h3 class="h5 fw-bold mb-2">Explore Charts &amp; Export</h3>
+                    <p class="small text-muted mb-0">
+                        Filter interactive Plotly line charts by day, week, or month, and export formatted PDF, CSV, or Excel reports.
                     </p>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm feature-card p-1">
-                <div class="card-body text-center p-4">
-                    <div class="feature-icon-wrap mx-auto"><i class="fa-solid fa-chart-area"></i></div>
-                    <h3 class="h5 card-title">Trends &amp; charts</h3>
-                    <p class="card-text small text-muted mb-0">
-                        Filter by day, week, or month and read Plotly line charts for each metric over time.
-                    </p>
+    </div>
+</section>
+
+<!-- Tech Stack Section -->
+<section id="tech-stack" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mx-auto mb-4" style="max-width: 600px;">
+            <span class="shms-pill mb-2">Architecture</span>
+            <h2 class="h2 fw-bold mb-2">Technology Stack</h2>
+            <p class="text-muted mb-0">Clean Python &amp; Flask architecture designed for maintainability and serverless readiness.</p>
+        </div>
+
+        <div class="row g-3 justify-content-center">
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="shms-tech-chip">
+                    <i class="fa-brands fa-python fs-4 text-primary"></i>
+                    <div>
+                        <div class="fw-semibold small">Python</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Backend Core</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="shms-tech-chip">
+                    <i class="fa-solid fa-flask fs-4 text-dark"></i>
+                    <div>
+                        <div class="fw-semibold small">Flask</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Web Framework</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="shms-tech-chip">
+                    <i class="fa-solid fa-database fs-4 text-teal" style="color: var(--shms-teal);"></i>
+                    <div>
+                        <div class="fw-semibold small">SQLite / PostgreSQL</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Local &amp; Cloud DB</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="shms-tech-chip">
+                    <i class="fa-solid fa-chart-area fs-4 text-primary"></i>
+                    <div>
+                        <div class="fw-semibold small">Plotly</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Interactive Charts</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="shms-tech-chip">
+                    <i class="fa-solid fa-microchip fs-4 text-indigo" style="color: #4f46e5;"></i>
+                    <div>
+                        <div class="fw-semibold small">Scikit-learn</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">ML Risk Models</div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm feature-card p-1">
-                <div class="card-body text-center p-4">
-                    <div class="feature-icon-wrap mx-auto"><i class="fa-solid fa-robot"></i></div>
-                    <h3 class="h5 card-title">ML &amp; gentle alerts</h3>
-                    <p class="card-text small text-muted mb-0">
-                        Train scikit-learn models, drop <code>.pkl</code> files into <code>ml/</code>, and view demo risk bands plus tips.
+
+        <!-- Educational Disclaimer Banner -->
+        <div class="mt-5 p-4 rounded-4 border bg-white shadow-xs d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-start gap-3">
+                <div class="shms-kpi-icon shms-icon-amber"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div>
+                    <div class="fw-semibold mb-1">Educational &amp; Portfolio Demonstration Notice</div>
+                    <p class="small text-muted mb-0">
+                        SHMS is built as a software engineering demonstration project. Risk scores, alerts, and recommendations are educational indicators only and do not constitute medical advice or clinical diagnosis.
                     </p>
                 </div>
             </div>
+            <a href="{{ url_for('register') }}" class="btn btn-primary flex-shrink-0">Try Demo Account</a>
         </div>
     </div>
 </section>

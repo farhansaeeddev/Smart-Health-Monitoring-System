@@ -1,39 +1,51 @@
 {% extends "base.html" %}
-{% block title %}Admin login — SHMS{% endblock %}
+{% block title %}Administrator Sign In — SHMS{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5 shms-auth-card">
-        <div class="text-center mb-4">
-            <div class="feature-icon-wrap mx-auto mb-3"><i class="fa-solid fa-user-shield"></i></div>
-            <h1 class="h3 mb-1">Administrator login</h1>
-            <p class="small text-muted mb-0">
-                For <strong>administrator</strong> accounts only. Normal users:
-                <a href="{{ url_for('login') }}">User login</a>.
-            </p>
+<div class="shms-auth-wrap">
+    <div class="text-center mb-4">
+        <div class="shms-kpi-icon shms-icon-indigo mx-auto mb-3" style="width: 3rem; height: 3rem; font-size: 1.25rem;">
+            <i class="fa-solid fa-user-shield"></i>
         </div>
-        <div class="alert alert-light border shadow-sm small mb-3">
-            <strong>Demo credentials</strong> (change in production):<br>
-            Username <code>admin</code> · Password <code>admin123</code><br>
-            Override with <code>SHMS_ADMIN_PASSWORD</code> before first DB creation when needed.
+        <h1 class="h3 fw-bold mb-1">Administrator portal</h1>
+        <p class="small text-muted mb-0">
+            Restricted to accounts with administrator privileges.
+        </p>
+    </div>
+
+    <div class="alert alert-light border small mb-3 shadow-xs">
+        <div class="fw-semibold text-dark mb-1"><i class="fa-solid fa-circle-info text-primary me-1"></i> Demo Admin Credentials</div>
+        <div class="text-muted">
+            Username: <code>admin</code> · Password: <code>admin123</code><br>
+            <span style="font-size: 0.78rem;">Configure <code>SHMS_ADMIN_PASSWORD</code> in environment variables for production.</span>
         </div>
-        <div class="card shms-form-card border-0 shadow-sm">
-            <div class="card-body p-4 p-md-5">
-                <form method="post" class="mb-0">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold" for="admin_user">Admin username</label>
-                        <input type="text" name="username" id="admin_user" class="form-control form-control-lg" required autocomplete="username">
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold" for="admin_pass">Password</label>
-                        <input type="password" name="password" id="admin_pass" class="form-control form-control-lg" required autocomplete="current-password">
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-dark px-4"><i class="fa-solid fa-key me-2"></i> Sign in as admin</button>
-                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Back to home</a>
-                    </div>
-                </form>
+    </div>
+
+    <div class="shms-card p-4 p-md-5 shadow-sm">
+        <form method="post" class="mb-0">
+            <div class="mb-3">
+                <label class="form-label small fw-semibold" for="admin_user">Admin username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-shield-halved"></i></span>
+                    <input type="text" name="username" id="admin_user" class="form-control border-start-0" required autocomplete="username" placeholder="admin">
+                </div>
             </div>
-        </div>
+            <div class="mb-4">
+                <label class="form-label small fw-semibold" for="admin_pass">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-key"></i></span>
+                    <input type="password" name="password" id="admin_pass" class="form-control border-start-0 border-end-0" required autocomplete="current-password" placeholder="Enter admin password">
+                    <button class="btn btn-outline-secondary border-start-0" type="button" data-pw-toggle="admin_pass" aria-label="Show or hide password">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-dark py-2 fw-semibold">
+                    <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In as Admin
+                </button>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-sm">Switch to User Sign In</a>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

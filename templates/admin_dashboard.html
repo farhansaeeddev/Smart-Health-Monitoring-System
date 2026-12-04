@@ -1,61 +1,99 @@
 {% extends "base.html" %}
-{% block title %}Admin dashboard — SHMS{% endblock %}
+{% block title %}Admin Dashboard — SHMS{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Administrator dashboard</h1>
-<p class="text-muted small">
-    Overview of registered accounts and record counts stored in <code>shms.db</code>.
-</p>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="shms-pill mb-2"><i class="fa-solid fa-user-shield"></i> Administrator Console</span>
+        <h1 class="h3 fw-bold mb-1">System Overview</h1>
+        <p class="text-muted small mb-0">Registered user accounts and aggregate health record counts.</p>
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline-secondary btn-sm bg-white px-3">
+        <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Sign out of Admin
+    </a>
+</div>
+
+{% set admin_count = users|selectattr('is_admin', 'equalto', 1)|list|length %}
+{% set member_count = users|length - admin_count %}
 
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Total health records</h6>
-                <p class="display-6 mb-0">{{ total_records }}</p>
+        <div class="shms-kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small fw-medium text-muted">Total Health Records</span>
+                <span class="shms-kpi-icon shms-icon-blue"><i class="fa-solid fa-database"></i></span>
             </div>
+            <div class="h2 fw-bold shms-tabular mb-0">{{ total_records }}</div>
+            <span class="small text-muted">Across all accounts</span>
         </div>
     </div>
-    <div class="col-md-8">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body small">
-                <strong>Quick links</strong>
-                <div class="d-flex flex-wrap gap-2 mt-2">
-                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('index') }}">Home</a>
-                </div>
-                <p class="mb-0 mt-2 text-muted">
-                    Admins do not use the user health dashboard while in admin mode.
-                    Log out, then use <a href="{{ url_for('login') }}">User login</a> for a normal account to enter vitals.
-                </p>
+    <div class="col-md-4">
+        <div class="shms-kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small fw-medium text-muted">Registered Accounts</span>
+                <span class="shms-kpi-icon shms-icon-teal"><i class="fa-solid fa-users"></i></span>
             </div>
+            <div class="h2 fw-bold shms-tabular mb-0">{{ users|length }}</div>
+            <span class="small text-muted">{{ member_count }} user(s) · {{ admin_count }} admin(s)</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="shms-kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small fw-medium text-muted">Role Isolation</span>
+                <span class="shms-kpi-icon shms-icon-indigo"><i class="fa-solid fa-shield-halved"></i></span>
+            </div>
+            <div class="small text-muted mb-2">
+                Admin sessions are separated from patient vitals workflows.
+            </div>
+            <a href="{{ url_for('logout') }}" class="small fw-medium text-decoration-none">Switch to user sign-in <i class="fa-solid fa-arrow-right ms-1"></i></a>
         </div>
     </div>
 </div>
 
-<div class="table-responsive card border-0 shadow-sm">
-    <div class="card-header bg-white"><strong>Users</strong></div>
-    <table class="table table-striped mb-0">
-        <thead class="table-light">
-            <tr>
-                <th>ID</th>
-                <th>Username</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Health records</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for u in users %}
-            <tr>
-                <td>{{ u['id'] }}</td>
-                <td>{{ u['username'] }}</td>
-                <td>{{ u['email'] or '—' }}</td>
-                <td>{% if u['is_admin'] %}Admin{% else %}User{% endif %}</td>
-                <td>{{ u['record_count'] }}</td>
-            </tr>
-        {% else %}
-            <tr><td colspan="5" class="text-center text-muted">No users found.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+<div class="shms-table-wrap">
+    <div class="bg-white border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <h2 class="h6 fw-bold mb-0">Accounts Directory</h2>
+        <div class="input-group input-group-sm" style="max-width: 260px;">
+            <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" id="shms-admin-search" class="form-control" placeholder="Filter users…">
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th class="text-end">Health Records</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for u in users %}
+                <tr data-admin-user-row>
+                    <td class="small text-muted shms-tabular">#{{ u['id'] }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="shms-avatar-circle" style="width: 1.75rem; height: 1.75rem; font-size: 0.7rem;">{{ u['username'][:2] }}</span>
+                            <span class="fw-medium">{{ u['username'] }}</span>
+                        </div>
+                    </td>
+                    <td class="small text-muted">{{ u['email'] or '—' }}</td>
+                    <td>
+                        {% if u['is_admin'] %}
+                            <span class="badge bg-dark bg-opacity-10 text-dark">Admin</span>
+                        {% else %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary">User</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end shms-tabular fw-semibold">{{ u['record_count'] }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No users found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
