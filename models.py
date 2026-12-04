@@ -324,35 +324,53 @@ def get_user_by_username(username):
     return user
 
 
-def add_health_record(user_id, weight, bp_systolic, bp_diastolic, height_m, sugar, sleep, exercise, stress):
-    """Insert a new health log for a user."""
-    conn = get_connection()
-    cur = conn.cursor()
-    cur.execute(
-        _sql(
-            """
-            INSERT INTO health_records
-            (user_id, weight, blood_pressure, bp_systolic, bp_diastolic, height_m, sugar_level, sleep_hours,
-             exercise_minutes, stress_level, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """
-        ),
-        (
-            user_id,
-            weight,
-            bp_systolic,
-            bp_systolic,
-            bp_diastolic,
-            height_m,
-            sugar,
-            sleep,
-            exercise,
-            stress,
-            datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        ),
+def add_health_record(
+    user_id,
+    weight,
+    bp_systolic,
+    bp_diastolic,
+    height_m,
+    sugar,
+    sleep,
+    exercise,
+    stress,
+    created_at: str | None = None,
+):
+    """Insert a new health log for a user, preserving an explicit created_at timestamp if provided."""
+    timestamp = (
+        created_at.strip()
+        if isinstance(created_at, str) and created_at.strip()
+        else datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     )
-    conn.commit()
-    conn.close()
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            _sql(
+                """
+                INSERT INTO health_records
+                (user_id, weight, blood_pressure, bp_systolic, bp_diastolic, height_m, sugar_level, sleep_hours,
+                 exercise_minutes, stress_level, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """
+            ),
+            (
+                user_id,
+                weight,
+                bp_systolic,
+                bp_systolic,
+                bp_diastolic,
+                height_m,
+                sugar,
+                sleep,
+                exercise,
+                stress,
+                timestamp,
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def get_health_records(user_id):

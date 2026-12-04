@@ -463,8 +463,51 @@ def import_row_is_valid(row) -> bool:
     return True
 
 
+_IMPORT_DATE_FORMATS = (
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d %H:%M",
+    "%Y-%m-%d",
+    "%Y-%m-%dT%H:%M:%S",
+    "%Y-%m-%dT%H:%M",
+    "%Y/%m/%d %H:%M:%S",
+    "%Y/%m/%d %H:%M",
+    "%Y/%m/%d",
+    "%m/%d/%Y %H:%M:%S",
+    "%m/%d/%Y %H:%M",
+    "%m/%d/%Y",
+    "%d/%m/%Y %H:%M:%S",
+    "%d/%m/%Y %H:%M",
+    "%d/%m/%Y",
+    "%d-%m-%Y %H:%M:%S",
+    "%d-%m-%Y %H:%M",
+    "%d-%m-%Y",
+)
+
+
+def parse_import_created_at(value) -> str | None:
+    """Parse an imported CSV/Excel date value into '%Y-%m-%d %H:%M:%S', or None if missing/invalid."""
+    if value is None or pd.isna(value):
+        return None
+    if isinstance(value, (datetime, pd.Timestamp)):
+        return value.strftime("%Y-%m-%d %H:%M:%S")
+    raw = str(value).strip()
+    if not raw or raw.lower() in ("nan", "nat", "none", "null"):
+        return None
+    for fmt in _IMPORT_DATE_FORMATS:
+        try:
+            return datetime.strptime(raw, fmt).strftime("%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            continue
+    parsed = pd.to_datetime(raw, errors="coerce")
+    if pd.isna(parsed):
+        return None
+    return parsed.strftime("%Y-%m-%d %H:%M:%S")
+
+
 def clean_import_dataframe(df: pd.DataFrame) -> pd.DataFrame:
-    """Rename common aliases and drop bad rows before inserting into SQLite."""
+    """Rename common aliases and drop bad rows before inserting into the database."""
+    df = df.copy()
+    df.columns = [str(c).strip() for c in df.columns]
     colmap = {
         "bp": "blood_pressure",
         "BP": "blood_pressure",
@@ -479,6 +522,12 @@ def clean_import_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         "stress": "stress_level",
         "mood": "stress_level",
     }
+    if "created_at" not in df.columns:
+        for alias in ("date", "Date", "DATE", "timestamp", "Timestamp", "recorded_at"):
+            if alias in df.columns:
+                colmap[alias] = "created_at"
+                break
+
     df = df.rename(columns=colmap)
     if "blood_pressure" in df.columns and "bp_systolic" not in df.columns:
         df["bp_systolic"] = df["blood_pressure"]
@@ -493,12 +542,18 @@ def clean_import_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     for c in needed:
         if c not in df.columns:
             raise ValueError(f"Missing column: {c}")
-    df = df[needed].copy()
-    df = df.dropna()
+
+    has_created_at = "created_at" in df.columns
+    cols_to_keep = needed + (["created_at"] if has_created_at else [])
+    df = df[cols_to_keep].copy()
     for c in needed:
         df[c] = pd.to_numeric(df[c], errors="coerce")
-    df = df.dropna()
+    df = df.dropna(subset=needed)
     df["stress_level"] = df["stress_level"].round().astype(int)
+    if has_created_at:
+        df["created_at"] = df["created_at"].apply(parse_import_created_at)
+    else:
+        df["created_at"] = None
     return df
 
 
@@ -936,6 +991,8 @@ def import_data():
         skipped = before - len(df)
 
         for _, row in df.iterrows():
+            raw_ts = row.get("created_at")
+            created_ts = raw_ts if isinstance(raw_ts, str) and raw_ts.strip() else None
             add_health_record(
                 session["user_id"],
                 float(row["weight"]),
@@ -946,6 +1003,7 @@ def import_data():
                 float(row["sleep_hours"]),
                 float(row["exercise_minutes"]),
                 int(row["stress_level"]),
+                created_at=created_ts,
             )
 
         if len(df) == 0:
