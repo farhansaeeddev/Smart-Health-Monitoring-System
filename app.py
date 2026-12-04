@@ -32,6 +32,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from models import (
@@ -50,16 +51,32 @@ from models import (
 )
 
 # ---------------------------------------------------------------------------
-# Flask setup — explicit folders match the coursework folder layout.
+# Flask setup — explicit paths relative to this file (Linux/Vercel safe).
 # ---------------------------------------------------------------------------
-app = Flask(__name__, template_folder="templates", static_folder="static")
-app.secret_key = os.environ.get("SHMS_SECRET_KEY", "change-this-secret-in-production")
+_APP_DIR = os.path.dirname(os.path.abspath(__file__))
+_TEMPLATE_DIR = os.path.join(_APP_DIR, "templates")
+if not os.path.isdir(_TEMPLATE_DIR):
+    _TEMPLATE_DIR = os.path.join(_APP_DIR, "Templates")
+_STATIC_DIR = os.path.join(_APP_DIR, "static")
+if not os.path.isdir(_STATIC_DIR):
+    _STATIC_DIR = os.path.join(_APP_DIR, "Static")
+
+app = Flask(__name__, template_folder=_TEMPLATE_DIR, static_folder=_STATIC_DIR)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.secret_key = (
+    os.environ.get("SHMS_SECRET_KEY")
+    or os.environ.get("SECRET_KEY")
+    or "change-this-secret-in-production"
+)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+    app.config["SESSION_COOKIE_SECURE"] = True
 
 
 # ---------------------------------------------------------------------------
 # Machine learning models (saved as pickle "bundles" from ML/train_models.py)
 # ---------------------------------------------------------------------------
-_APP_DIR = os.path.dirname(os.path.abspath(__file__))
 ML_DIR = os.path.join(_APP_DIR, "ML")
 if not os.path.isdir(ML_DIR):
     ML_DIR = os.path.join(_APP_DIR, "ml")
@@ -1011,4 +1028,6 @@ def predict():
 if __name__ == "__main__":
     # Re-load models if user trains while server restarts.
     load_ml_bundles()
-    app.run(debug=True)
+    is_vercel = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+    debug_flag = (not is_vercel) and os.environ.get("FLASK_DEBUG", "1").lower() in ("1", "true", "yes")
+    app.run(debug=debug_flag)

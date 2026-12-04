@@ -1,0 +1,12 @@
+venv/
+.venv/
+.idea/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.vercel/
+.env
+.env.*
+*.log
+shms.db

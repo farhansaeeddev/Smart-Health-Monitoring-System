@@ -1,6 +1,11 @@
 venv/
 .venv/
+.idea/
 __pycache__/
 *.pyc
+*.pyo
 .env
+.env.*
+.vercel/
 shms.db
+*.db-journal
