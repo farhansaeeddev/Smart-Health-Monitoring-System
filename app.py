@@ -10,6 +10,7 @@ First-time ML setup (creates ML/*.pkl):
 
 from __future__ import annotations
 
+import hashlib
 import os
 import pickle
 from datetime import datetime, timedelta
@@ -565,17 +566,172 @@ ensure_default_admin(
 load_ml_bundles()
 
 
+def _user_notif_state_key(kind: str) -> str:
+    return f"notif_{kind}_{session.get('user_id', 'anon')}"
+
+
+def build_user_notifications(user_id: int) -> list[dict]:
+    """
+    Build educational notifications from real health records, trend checks, and ML estimates.
+    Uses Flask session to track read/dismissed IDs without altering the database schema.
+    """
+    records = get_health_records(user_id)
+    latest = records[0] if records else None
+    read_ids = set(session.get(_user_notif_state_key("read"), []))
+    dismissed_ids = set(session.get(_user_notif_state_key("dismissed"), []))
+
+    items: list[dict] = []
+
+    def add_item(slug: str, category: str, title: str, message: str, level: str, timestamp: str, icon: str):
+        nid = hashlib.sha1(slug.encode("utf-8")).hexdigest()[:12]
+        if nid in dismissed_ids:
+            return
+        items.append(
+            {
+                "id": nid,
+                "category": category,
+                "title": title,
+                "message": message,
+                "level": level,  # danger | warning | info | success
+                "timestamp": timestamp,
+                "icon": icon,
+                "is_read": nid in read_ids,
+            }
+        )
+
+    if not latest:
+        add_item(
+            "reminder:empty",
+            "Reminder",
+            "Log your first health entry",
+            "Add your blood pressure, glucose, weight, sleep, and activity readings—or import a CSV/Excel file—to unlock trend analysis and ML indicators.",
+            "info",
+            datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "fa-clipboard-list",
+        )
+        return items
+
+    latest_id = latest["id"]
+    latest_ts = str(latest["created_at"])
+
+    # 1. Health-risk alerts from latest record
+    for idx, alert_text in enumerate(build_alerts(latest)):
+        add_item(
+            f"alert:{latest_id}:{idx}:{alert_text}",
+            "Health Risk Alert",
+            "Elevated Reading Detected",
+            f"{alert_text} (Educational alert based on your latest log.)",
+            "danger",
+            latest_ts,
+            "fa-triangle-exclamation",
+        )
+
+    # 2. Rising BP / glucose trend warning
+    t_warn = trend_warning(records)
+    if t_warn:
+        add_item(
+            f"trend:{latest_id}:{t_warn}",
+            "Trend Update",
+            "Rising Metric Trend",
+            f"{t_warn} Review your recent Charts view for full context.",
+            "warning",
+            latest_ts,
+            "fa-arrow-trend-up",
+        )
+
+    # 3. ML risk indicator updates from latest record
+    d_p = predict_proba_safe(diabetes_bundle, latest)
+    h_p = predict_proba_safe(heart_bundle, latest)
+    l_p = predict_proba_safe(lifestyle_bundle, latest)
+    s_p = predict_proba_safe(stress_bundle, latest)
+
+    ml_entries = [
+        ("Diabetes", d_p),
+        ("Heart", h_p),
+        ("Hypertension (BP)", l_p),
+        ("Sleep / Stress", s_p),
+    ]
+    elevated_ml = []
+    available_ml = []
+    for label, prob in ml_entries:
+        if prob is not None:
+            band = ml_risk_band(prob)
+            available_ml.append((label, prob * 100.0, band))
+            if band in ("Medium", "High"):
+                elevated_ml.append(f"{label}: {prob * 100.0:.1f}% ({band})")
+
+    if elevated_ml:
+        add_item(
+            f"ml:elevated:{latest_id}:{','.join(elevated_ml)}",
+            "ML Risk Update",
+            "ML Indicators Flagged Moderate/High Estimates",
+            "Latest Scikit-learn estimates (educational only, not medical diagnosis): " + "; ".join(elevated_ml) + ".",
+            "warning",
+            latest_ts,
+            "fa-brain",
+        )
+    elif available_ml:
+        summary = ", ".join(f"{lbl} {pct:.1f}%" for lbl, pct, _ in available_ml)
+        add_item(
+            f"ml:low:{latest_id}:{summary}",
+            "ML Risk Update",
+            "All ML Risk Indicators in Low Band",
+            f"Based on your latest record, educational model estimates are currently Low ({summary}).",
+            "success",
+            latest_ts,
+            "fa-shield-check",
+        )
+
+    # 4. General health-record reminders
+    try:
+        latest_dt = datetime.strptime(latest_ts, "%Y-%m-%d %H:%M:%S")
+        days_since = (datetime.now() - latest_dt).days
+        if days_since >= 3:
+            add_item(
+                f"reminder:stale:{latest_id}:{days_since}",
+                "Reminder",
+                "Time for a fresh check-in",
+                f"Your most recent record was logged {days_since} day(s) ago. Regular entries keep charts and trend checks accurate.",
+                "info",
+                latest_ts,
+                "fa-calendar-check",
+            )
+    except ValueError:
+        pass
+
+    if len(records) < 6:
+        add_item(
+            f"reminder:trend_unlock:{len(records)}",
+            "Reminder",
+            "Build a 6-entry baseline for trend detection",
+            f"You currently have {len(records)} record(s). Log {6 - len(records)} more entry/entries to enable automatic 3-reading BP and glucose trend comparisons.",
+            "info",
+            latest_ts,
+            "fa-chart-line",
+        )
+
+    return items
+
+
 @app.context_processor
 def inject_feature_flags():
     """
     Makes it easy for templates to show whether charts / PDF / exports exist in the app.
     (Charts use Plotly in the browser; PDF uses ReportLab on the server.)
     """
+    unread_count = 0
+    if "user_id" in session and not session.get("is_admin"):
+        try:
+            notifs = build_user_notifications(session["user_id"])
+            unread_count = sum(1 for n in notifs if not n["is_read"])
+        except Exception:  # noqa: BLE001
+            unread_count = 0
     return {
         "charts_available": True,
         "pdf_report_available": True,
         "csv_export_available": True,
         "excel_export_available": True,
+        "unread_notifications_count": unread_count,
     }
 
 
@@ -1069,6 +1225,62 @@ def report_pdf():
     buffer.seek(0)
     fname = f"health_report_{datetime.now().strftime('%Y%m%d')}.pdf"
     return send_file(buffer, mimetype="application/pdf", as_attachment=True, download_name=fname)
+
+
+@app.route("/notifications")
+@login_required
+def notifications():
+    items = build_user_notifications(session["user_id"])
+    unread_count = sum(1 for n in items if not n["is_read"])
+    dismissed_count = len(session.get(_user_notif_state_key("dismissed"), []))
+    return render_template(
+        "notifications.html",
+        notifications=items,
+        unread_count=unread_count,
+        dismissed_count=dismissed_count,
+    )
+
+
+@app.route("/notifications/read/<notif_id>", methods=["POST"])
+@login_required
+def notification_mark_read(notif_id):
+    key = _user_notif_state_key("read")
+    read_ids = list(session.get(key, []))
+    if notif_id not in read_ids:
+        read_ids.append(notif_id)
+        session[key] = read_ids
+    return redirect(url_for("notifications"))
+
+
+@app.route("/notifications/read_all", methods=["POST"])
+@login_required
+def notifications_mark_all_read():
+    items = build_user_notifications(session["user_id"])
+    key = _user_notif_state_key("read")
+    read_ids = list(set(session.get(key, [])) | {n["id"] for n in items})
+    session[key] = read_ids
+    flash("All notifications marked as read.", "success")
+    return redirect(url_for("notifications"))
+
+
+@app.route("/notifications/dismiss/<notif_id>", methods=["POST"])
+@login_required
+def notification_dismiss(notif_id):
+    key = _user_notif_state_key("dismissed")
+    dismissed_ids = list(session.get(key, []))
+    if notif_id not in dismissed_ids:
+        dismissed_ids.append(notif_id)
+        session[key] = dismissed_ids
+    flash("Notification dismissed.", "info")
+    return redirect(url_for("notifications"))
+
+
+@app.route("/notifications/restore", methods=["POST"])
+@login_required
+def notifications_restore():
+    session.pop(_user_notif_state_key("dismissed"), None)
+    flash("Dismissed notifications restored.", "info")
+    return redirect(url_for("notifications"))
 
 
 @app.route("/predict", methods=["POST"])

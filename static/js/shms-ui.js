@@ -65,6 +65,32 @@
     });
   }
 
+  // Desktop sidebar collapse / expand toggle with localStorage persistence
+  var sidebarToggle = document.getElementById("shmsSidebarToggle");
+  if (sidebarToggle) {
+    var syncSidebarButton = function () {
+      var collapsed = document.body.classList.contains("shms-sidebar-collapsed");
+      sidebarToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      sidebarToggle.setAttribute("title", collapsed ? "Expand sidebar" : "Collapse sidebar");
+      var icon = sidebarToggle.querySelector("i");
+      if (icon) {
+        icon.className = collapsed ? "fa-solid fa-angles-right" : "fa-solid fa-angles-left";
+      }
+    };
+
+    syncSidebarButton();
+    sidebarToggle.addEventListener("click", function () {
+      document.body.classList.toggle("shms-sidebar-collapsed");
+      var isCollapsed = document.body.classList.contains("shms-sidebar-collapsed");
+      try {
+        localStorage.setItem("shms_sidebar_collapsed", isCollapsed ? "1" : "0");
+      } catch (e) {
+        // ignore storage errors in restricted environments
+      }
+      syncSidebarButton();
+    });
+  }
+
   window.SHMS = window.SHMS || {};
   window.SHMS.showLoading = showLoading;
 })();

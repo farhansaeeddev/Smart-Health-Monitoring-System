@@ -27,45 +27,58 @@
 {% macro sidebar_nav_links(is_mobile=false) %}
     {% if not session.get('is_admin') %}
         <div class="shms-sidebar-section-label">Workspace</div>
-        <a class="shms-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
-            <i class="fa-solid fa-gauge-high"></i><span>Overview</span>
+        <a class="shms-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}" title="Overview">
+            <i class="fa-solid fa-gauge-high"></i><span class="shms-nav-label">Overview</span>
         </a>
-        <a class="shms-nav-item {% if request.endpoint in ['add_record_route', 'edit_record'] %}active{% endif %}" href="{{ url_for('add_record_route') }}">
-            <i class="fa-solid fa-circle-plus"></i><span>Add Record</span>
+        <a class="shms-nav-item {% if request.endpoint in ['add_record_route', 'edit_record'] %}active{% endif %}" href="{{ url_for('add_record_route') }}" title="Add Record">
+            <i class="fa-solid fa-circle-plus"></i><span class="shms-nav-label">Add Record</span>
         </a>
-        <a class="shms-nav-item {% if request.endpoint == 'records' %}active{% endif %}" href="{{ url_for('records') }}">
-            <i class="fa-solid fa-table-list"></i><span>Health Records</span>
+        <a class="shms-nav-item {% if request.endpoint == 'records' %}active{% endif %}" href="{{ url_for('records') }}" title="Health Records">
+            <i class="fa-solid fa-table-list"></i><span class="shms-nav-label">Health Records</span>
         </a>
-        <a class="shms-nav-item {% if request.endpoint == 'charts' %}active{% endif %}" href="{{ url_for('charts') }}">
-            <i class="fa-solid fa-chart-line"></i><span>Analytics &amp; Charts</span>
+        <a class="shms-nav-item {% if request.endpoint == 'charts' %}active{% endif %}" href="{{ url_for('charts') }}" title="Analytics &amp; Charts">
+            <i class="fa-solid fa-chart-line"></i><span class="shms-nav-label">Analytics &amp; Charts</span>
+        </a>
+        <a class="shms-nav-item {% if request.endpoint == 'notifications' %}active{% endif %}" href="{{ url_for('notifications') }}" title="Notifications">
+            <i class="fa-solid fa-bell"></i><span class="shms-nav-label">Notifications</span>
+            {% if unread_notifications_count > 0 %}
+                <span class="shms-nav-badge">{{ unread_notifications_count }}</span>
+            {% endif %}
         </a>
 
         <div class="shms-sidebar-section-label mt-4">Exports &amp; Reports</div>
-        <a class="shms-nav-item" href="{{ url_for('report_pdf') }}">
-            <i class="fa-regular fa-file-pdf text-danger"></i><span>PDF Health Report</span>
+        <a class="shms-nav-item" href="{{ url_for('report_pdf') }}" title="PDF Health Report">
+            <i class="fa-regular fa-file-pdf text-danger"></i><span class="shms-nav-label">PDF Health Report</span>
         </a>
-        <a class="shms-nav-item" href="{{ url_for('export_csv') }}">
-            <i class="fa-solid fa-file-csv text-primary"></i><span>Export CSV</span>
+        <a class="shms-nav-item" href="{{ url_for('export_csv') }}" title="Export CSV">
+            <i class="fa-solid fa-file-csv text-primary"></i><span class="shms-nav-label">Export CSV</span>
         </a>
-        <a class="shms-nav-item" href="{{ url_for('export_excel') }}">
-            <i class="fa-regular fa-file-excel text-success"></i><span>Export Excel</span>
+        <a class="shms-nav-item" href="{{ url_for('export_excel') }}" title="Export Excel">
+            <i class="fa-regular fa-file-excel text-success"></i><span class="shms-nav-label">Export Excel</span>
         </a>
     {% else %}
         <div class="shms-sidebar-section-label">Administration</div>
-        <a class="shms-nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">
-            <i class="fa-solid fa-user-shield"></i><span>Admin Dashboard</span>
+        <a class="shms-nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}" title="Admin Dashboard">
+            <i class="fa-solid fa-user-shield"></i><span class="shms-nav-label">Admin Dashboard</span>
         </a>
     {% endif %}
 {% endmacro %}
 
 {% if session.get('user_id') %}
+<script>
+    try {
+        if (localStorage.getItem("shms_sidebar_collapsed") === "1") {
+            document.body.classList.add("shms-sidebar-collapsed");
+        }
+    } catch (e) {}
+</script>
 <div class="shms-app-shell">
     <!-- Desktop Sidebar -->
     <aside class="shms-sidebar d-none d-lg-flex" aria-label="Primary sidebar">
         <div class="shms-sidebar-header">
-            <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('admin_dashboard') if session.get('is_admin') else url_for('dashboard') }}">
+            <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('admin_dashboard') if session.get('is_admin') else url_for('dashboard') }}" title="SHMS Overview">
                 <span class="shms-brand-mark"><i class="fa-solid fa-heart-pulse"></i></span>
-                <span>
+                <span class="shms-brand-text-wrap">
                     <span class="shms-brand-text d-block">SHMS</span>
                     <span class="shms-brand-sub">Health Analytics</span>
                 </span>
@@ -77,12 +90,12 @@
         </nav>
 
         <div class="shms-sidebar-footer">
-            <div class="small text-muted mb-2" style="font-size: 0.75rem; line-height: 1.4;">
+            <div class="small text-muted mb-2 shms-sidebar-disclaimer" style="font-size: 0.75rem; line-height: 1.4;">
                 <i class="fa-solid fa-circle-info text-primary me-1"></i>
                 Educational portfolio app. Not for clinical diagnosis.
             </div>
-            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-secondary w-100">
-                <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Sign out
+            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-secondary w-100" title="Sign out">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i><span class="shms-signout-label ms-1">Sign out</span>
             </a>
         </div>
     </aside>
@@ -115,17 +128,26 @@
                 <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#shmsSidebarDrawer" aria-controls="shmsSidebarDrawer" aria-label="Open navigation">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <span class="d-none d-sm-inline small text-muted fw-medium">
+                <button id="shmsSidebarToggle" class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex align-items-center justify-content-center" type="button" aria-label="Collapse or expand sidebar" aria-expanded="true" title="Collapse sidebar">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
+                <span class="d-none d-sm-inline small text-muted fw-medium ms-1">
                     {% if session.get('is_admin') %}
                         <i class="fa-solid fa-shield-halved text-primary me-1"></i> Administrator Console
                     {% else %}
-                        <i class="fa-solid fa-notes-medical text-teal me-1" style="color: var(--shms-teal);"></i> Personal Health Workspace
+                        <i class="fa-solid fa-notes-medical me-1" style="color: var(--shms-teal);"></i> Personal Health Workspace
                     {% endif %}
                 </span>
             </div>
 
             <div class="d-flex align-items-center gap-2 gap-sm-3">
                 {% if not session.get('is_admin') %}
+                    <a href="{{ url_for('notifications') }}" class="shms-bell-btn text-decoration-none" title="Notifications" aria-label="Notifications">
+                        <i class="fa-regular fa-bell"></i>
+                        {% if unread_notifications_count > 0 %}
+                            <span class="shms-bell-count">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
                     <a href="{{ url_for('add_record_route') }}" class="btn btn-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
                         <i class="fa-solid fa-plus"></i><span>Add Record</span>
                     </a>

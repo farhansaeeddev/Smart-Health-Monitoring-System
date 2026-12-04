@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Notifications — SHMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="shms-pill mb-2"><i class="fa-solid fa-bell"></i> Alerts &amp; Reminders</span>
+        <h1 class="h3 fw-bold mb-1">Notifications</h1>
+        <p class="text-muted small mb-0">
+            Educational updates generated from your real health records, trend checks, and ML estimates.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        {% if unread_count > 0 %}
+            <span class="badge rounded-pill bg-primary px-3 py-2">{{ unread_count }} Unread</span>
+            <form method="post" action="{{ url_for('notifications_mark_all_read') }}" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-primary bg-white px-3 py-2">
+                    <i class="fa-solid fa-check-double me-1"></i> Mark All Read
+                </button>
+            </form>
+        {% endif %}
+        {% if dismissed_count > 0 %}
+            <form method="post" action="{{ url_for('notifications_restore') }}" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-secondary bg-white px-3 py-2">
+                    <i class="fa-solid fa-rotate-left me-1"></i> Restore Dismissed ({{ dismissed_count }})
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Educational Disclaimer -->
+<div class="alert alert-light border shadow-xs d-flex align-items-start gap-2 small mb-4">
+    <i class="fa-solid fa-circle-info text-primary mt-1"></i>
+    <div class="text-muted">
+        <strong>Educational Notice:</strong> Notifications reflect rule-based thresholds, 3-entry trend comparisons, and Scikit-learn probability bands from your logged data. They are informational reminders, not medical advice or diagnosis.
+    </div>
+</div>
+
+{% if notifications %}
+<div class="d-flex flex-column gap-3">
+    {% for n in notifications %}
+        {% set icon_bg = 'shms-icon-rose' if n['level'] == 'danger' else ('shms-icon-amber' if n['level'] == 'warning' else ('shms-icon-teal' if n['level'] == 'success' else 'shms-icon-blue')) %}
+        <div class="shms-notif-card p-3 p-md-4 {{ 'is-unread' if not n['is_read'] else 'is-read' }}">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+                <div class="d-flex align-items-start gap-3">
+                    <span class="shms-kpi-icon {{ icon_bg }} mt-1">
+                        <i class="fa-solid {{ n['icon'] }}"></i>
+                    </span>
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <span class="badge bg-light text-secondary border small">{{ n['category'] }}</span>
+                            {% if not n['is_read'] %}
+                                <span class="badge bg-primary bg-opacity-10 text-primary small">Unread</span>
+                            {% else %}
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary small">Read</span>
+                            {% endif %}
+                            <span class="small text-muted"><i class="fa-regular fa-clock me-1"></i>{{ n['timestamp'] }}</span>
+                        </div>
+                        <h2 class="h6 fw-bold mb-1">{{ n['title'] }}</h2>
+                        <p class="small text-secondary mb-0">{{ n['message'] }}</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-md-3">
+                    {% if not n['is_read'] %}
+                        <form method="post" action="{{ url_for('notification_mark_read', notif_id=n['id']) }}" class="m-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                <i class="fa-solid fa-check me-1"></i> Mark Read
+                            </button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('notification_dismiss', notif_id=n['id']) }}" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Dismiss notification">
+                            <i class="fa-solid fa-xmark me-1"></i> Dismiss
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="shms-empty shadow-xs">
+    <div class="shms-empty-icon"><i class="fa-regular fa-bell-slash"></i></div>
+    <h2 class="h5 fw-bold mb-2">You're all caught up</h2>
+    <p class="text-muted small mb-4 col-md-7 mx-auto">
+        No active notifications right now. Add new health records to generate updated trend and ML checks, or restore any dismissed items.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary px-4">Back to Overview</a>
+        <a href="{{ url_for('add_record_route') }}" class="btn btn-outline-primary px-4 bg-white">Add Record</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
