@@ -45,15 +45,6 @@ python app.py
 
 Open: `http://localhost:5000`
 
-## Deploying to Vercel
-
-1. Push the repository to GitHub (`main` branch).
-2. Go to [vercel.com/new](https://vercel.com/new), import the repository, keep the root directory (`./`), and deploy. Vercel detects the root `app.py` Flask entrypoint automatically.
-3. In Vercel **Settings → Environment Variables**, configure:
-   - `SHMS_SECRET_KEY`: a strong random secret string for Flask session cookies
-   - `SHMS_ADMIN_PASSWORD`: admin password (defaults to `admin123` if unset)
-   - `DATABASE_URL` *(recommended for persistent storage)*: PostgreSQL connection URI (e.g. Neon, Supabase, or Vercel Postgres)
-
 ### Database notes (SQLite vs PostgreSQL)
 
 - **Local runs (`python app.py`)**: uses `shms.db` in the project directory.
